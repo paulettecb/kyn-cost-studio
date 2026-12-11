@@ -731,10 +731,13 @@
                         <span style="{{ c.sectionRuleStyle }}"></span>
                       </div>
                       <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="4">
-                        <div style="display:flex;align-items:baseline;gap:10px;padding:7px 0">
-                          <span style="font-size:16px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap">{{ r.name }}</span>
-                          <span style="flex:1;border-bottom:2px dotted var(--sand);transform:translateY(-3px)"></span>
-                          <span style="font-size:16.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums">{{ r.price }}</span>
+                        <div style="display:flex;flex-direction:column;padding:7px 0">
+                          <div style="display:flex;align-items:baseline;gap:10px">
+                            <span style="font-size:16px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap">{{ r.name }}</span>
+                            <span style="flex:1;border-bottom:2px dotted var(--sand);transform:translateY(-3px)"></span>
+                            <span style="font-size:16.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums">{{ r.price }}</span>
+                          </div>
+                          <sc-if value="{{ r.sub }}"><span style="font-size:12.5px;color:var(--ink-500);margin-top:2px">{{ r.sub }}</span></sc-if>
                         </div>
                       </sc-for>
                     </div>
@@ -2909,7 +2912,9 @@ class Component extends DCLogic {
             if (p.status !== 'activo') continue;
             const sp = (p.savedPrices || {})[chId];
             if (!sp || sp.price == null) continue;
-            (byCat[p.category] = byCat[p.category] || []).push({ name: p.name, price: priceFmt(+sp.price) });
+            // en bundles se ve qué incluye, para que no parezcan lo mismo
+            const bb = C.bundleBreakdown(db, p, chId);
+            (byCat[p.category] = byCat[p.category] || []).push({ name: p.name, price: priceFmt(+sp.price), sub: bb ? bb.components : '' });
           }
           return catOrder.filter((c) => byCat[c]).map((c) => ({ label: c, rows: byCat[c] }));
         };
