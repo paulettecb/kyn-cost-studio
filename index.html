@@ -806,7 +806,12 @@
               <sc-for list="{{ rdLines }}" as="l" hint-placeholder-count="2">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #F3F1F5">
                   <div style="display:flex;flex-direction:column;flex:1;min-width:140px">
-                    <span style="font-weight:600;font-size:14px">{{ l.name }}</span>
+                    <sc-if value="{{ l.isExtra }}" hint-placeholder-val="{{ false }}">
+                      <input class="kyn-input" value="{{ l.name }}" onChange="{{ l.onName }}" placeholder="Ej. Letras: Maple y Bingo" style="padding:7px 8px;font-weight:600;font-size:14px">
+                    </sc-if>
+                    <sc-if value="{{ l.isPiece }}">
+                      <span style="font-weight:600;font-size:14px">{{ l.name }}</span>
+                    </sc-if>
                     <sc-if value="{{ l.note }}"><span style="font-size:11.5px;color:var(--ink-500)">{{ l.note }}</span></sc-if>
                   </div>
                   <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-500)">Cant.
@@ -816,7 +821,10 @@
                   <button onClick="{{ l.onRemove }}" title="Quitar pieza" aria-label="Quitar pieza" style="background:none;border:none;cursor:pointer;color:var(--ink-500);font-size:14px;padding:4px" style-hover="color:var(--danger)">✕</button>
                 </div>
               </sc-for>
-              <button class="kyn-btn kyn-btn--secondary kyn-btn--sm" style="align-self:flex-start" onClick="{{ rdAddLine }}">+ Agregar pieza</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="kyn-btn kyn-btn--secondary kyn-btn--sm" onClick="{{ rdAddLine }}">+ Agregar pieza</button>
+                <button class="kyn-btn kyn-btn--secondary kyn-btn--sm" onClick="{{ rdAddExtra }}">+ Extra (letras, grabado…)</button>
+              </div>
             </div>
             <div class="kyn-card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
               <h2 style="margin:0;font-size:16px;font-weight:700">Datos del recibo</h2>
@@ -3140,6 +3148,8 @@ class Component extends DCLogic {
           const { price } = p ? C.savedOrSuggestedPrice(db, p, r.channel, s) : { price: null };
           return {
             name: l.name, qty: String(l.qty), price: String(l.price),
+            isExtra: !l.productId, isPiece: !!l.productId,
+            onName: (e) => { l.name = e.target.value; touch(); },
             note: price != null && +l.price !== price ? 'Precio de lista en este canal: ' + M(price, 0) : '',
             onQty: (e) => { l.qty = e.target.value === '' ? '' : Math.max(0, Math.round(+e.target.value)); touch(); },
             onPrice: (e) => { l.price = e.target.value === '' ? '' : +e.target.value; touch(); },
@@ -3147,6 +3157,11 @@ class Component extends DCLogic {
           };
         });
         vals.rdAddLine = () => this.setState({ drawer: { type: 'receiptPick', id: r.id, search: '' } });
+        // renglón libre: letras con el nombre del perro, grabado, etc. ($50 por nombre en amigos)
+        vals.rdAddExtra = () => {
+          r.lines.push({ id: C.uid(), name: 'Letras: nombre del perro', qty: 1, price: r.channel === 'friends' ? 50 : 0 });
+          touch();
+        };
         const set = (k) => (e) => { r[k] = e.target.value; touch(); };
         const setChannel = (e) => {
           r.channel = e.target.value;
@@ -3185,7 +3200,8 @@ class Component extends DCLogic {
         vals.rvFecha = r.fecha ? r.fecha.split('-').reverse().join('/') : '';
         vals.rvCliente = r.cliente || '';
         const shown = r.lines.filter((l) => +l.qty > 0);
-        const allBundles = shown.length > 0 && shown.every((l) => l.components);
+        const shownPieces = shown.filter((l) => l.productId);
+        const allBundles = shownPieces.length > 0 && shownPieces.every((l) => l.components);
         vals.rvHeading = allBundles ? 'Tu bundle' : 'Tu pedido';
         vals.rvColLabel = allBundles ? 'Bundle' : 'Producto';
         vals.rvLines = shown.map((l) => ({ name: l.name, components: l.components || '', price: M(+l.price || 0, 0), qty: String(l.qty) }));
