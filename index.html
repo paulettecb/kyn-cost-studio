@@ -892,7 +892,7 @@
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
                   <sc-if value="{{ rvShowSave }}" hint-placeholder-val="{{ false }}">
-                    <span style="font-size:13px;color:var(--ink-700)">Precio por separado <strong style="font-variant-numeric:tabular-nums">{{ rvSeparate }}</strong></span>
+                    <span style="font-size:13px;color:var(--ink-700)">{{ rvSeparateLabel }} <strong style="font-variant-numeric:tabular-nums">{{ rvSeparate }}</strong></span>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                       <sc-if value="{{ rvFriendsSave }}"><span style="font-size:12.5px;font-weight:700;color:var(--periwinkle-700);background:var(--periwinkle-50);border-radius:99px;padding:4px 12px">Descuento Friends &amp; Family −{{ rvFriendsSave }}</span></sc-if>
                       <sc-if value="{{ rvBundleSave }}"><span style="font-size:12.5px;font-weight:700;color:var(--pop-magenta-ink, #B23A76);background:var(--pop-magenta-wash, #FBE4EF);border-radius:99px;padding:4px 12px">Descuento por bundle −{{ rvBundleSave }}</span></sc-if>
@@ -3221,6 +3221,7 @@ class Component extends DCLogic {
         vals.rvFriendsSave = t.friendsSavings >= 1 ? M(t.friendsSavings, 0) : '';
         vals.rvShowSave = !!(vals.rvBundleSave || vals.rvFriendsSave);
         vals.rvSeparate = M(t.separate, 0);
+        vals.rvSeparateLabel = vals.rvBundleSave ? 'Precio por separado' : 'Precio normal';
         vals.rvSums = [];
         if (t.discount || t.shipping) vals.rvSums.push({ label: 'Subtotal', value: M(t.subtotal, 0) });
         if (t.discount) vals.rvSums.push({ label: 'Descuento', value: '−' + M(t.discount, 0) });
