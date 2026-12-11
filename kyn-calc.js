@@ -264,11 +264,14 @@ export function receiptTotals(r) {
   const shipping = Math.max(0, +r.shipping || 0);
   // regularPrice: precio normal (en línea) guardado en recibos de amigos, para enseñar
   // el descuento Friends & Family aparte del descuento por bundle (solo informativo)
-  const sum = (f) => lines.reduce((t, l) => t + f(l) * (+l.qty || 0), 0);
+  // los renglones en negativo («Ya pagado: Collar») son abonos: no entran al «por separado»
+  const pos = lines.filter((l) => (+l.price || 0) >= 0);
+  const sum = (f) => pos.reduce((t, l) => t + f(l) * (+l.qty || 0), 0);
+  const items = sum((l) => +l.price || 0);
   const regular = sum((l) => (l.regularPrice != null ? +l.regularPrice : (+l.price || 0)));
   const separate = sum((l) => (l.separatePrice != null ? +l.separatePrice : (l.regularPrice != null ? +l.regularPrice : (+l.price || 0))));
-  const friendsSavings = Math.max(0, regular - subtotal);
-  const bundleSavings = Math.max(0, separate - Math.max(regular, subtotal));
+  const friendsSavings = Math.max(0, regular - items);
+  const bundleSavings = Math.max(0, separate - Math.max(regular, items));
   const total = Math.max(0, subtotal - discount + shipping);
   const paid = r.estado === 'Pagado' ? total : (r.estado === 'Anticipo' ? Math.min(total, Math.max(0, +r.deposit || 0)) : 0);
   return { subtotal, pieces, separate, regular, friendsSavings, bundleSavings, discount, shipping, total, paid, due: total - paid };

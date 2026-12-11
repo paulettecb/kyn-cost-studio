@@ -46,6 +46,7 @@ La sección **Recibos** arma recibos bonitos para tus clientas, con el mismo est
 1. **+ Nuevo recibo** — se le pone folio solo (KYN-001, KYN-002…).
 2. **+ Agregar pieza** — eliges productos; el precio sale del canal elegido en *Precios* (en persona por default). Cada precio se puede ajustar a mano.
    **+ Extra (letras, grabado…)** agrega un renglón libre: le escribes el nombre (ej. «Letras: Maple y Bingo») y el precio. En *Amigos* sale en $50, que es lo que cobras por cada nombre de perro.
+   Si la clienta ya te pagó una pieza (ej. el collar) y ahora quiere completar el bundle, agrega el bundle completo y un extra **«Ya pagado: Collar»** con el precio en negativo (−467). Se resta del total y no se cuenta en el «Precio por separado».
 3. Llenas cliente, fecha, forma de pago y estado (*Pagado*, *Anticipo* —con cuánto te dieron, y el recibo dice cuánto resta— o *Pendiente*; o *Cotización* si apenas le pasas precios: arriba dice «Cotización · KYN-00X» y no sale como cobro). Descuento, envío y una nota para tu clienta son opcionales.
 4. **Guardar en mi cel** — igual que en la lista de precios: imagen lista para mandar.
 

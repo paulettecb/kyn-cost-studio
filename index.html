@@ -3207,7 +3207,7 @@ class Component extends DCLogic {
         vals.rdDelete = () => this.ask('Borrar recibo', '¿Borrar el recibo ' + r.folio + '? Se archiva en Notion.', 'Borrar', () => {
           db.receipts = db.receipts.filter((x) => x.id !== r.id); this.up(); this.nav('receipts'); this.showToast('Recibo borrado');
         });
-        vals.rdExport = () => this.exportImages(['kyn-receipt'], 'kyn-recibo-' + r.folio + (r.cliente ? '-' + r.cliente.trim().toLowerCase().replace(/[^a-z0-9áéíóúñü]+/gi, '-') : ''));
+        vals.rdExport = () => this.exportImages(['kyn-receipt'], 'kyn-recibo-' + r.folio + (r.cliente ? '-' + r.cliente.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') : ''));
 
         // vista bonita
         // mismo lenguaje que la papelería impresa: periwinkle con puntitos + tarjeta blanca
@@ -3220,7 +3220,7 @@ class Component extends DCLogic {
         const allBundles = shownPieces.length > 0 && shownPieces.every((l) => l.components);
         vals.rvHeading = allBundles ? 'Tu bundle' : 'Tu pedido';
         vals.rvColLabel = allBundles ? 'Bundle' : 'Producto';
-        vals.rvLines = shown.map((l) => ({ name: l.name, components: l.components || '', price: M(+l.price || 0, 0), qty: String(l.qty) }));
+        vals.rvLines = shown.map((l) => ({ name: l.name, components: l.components || '', price: (+l.price < 0 ? '−' : '') + M(Math.abs(+l.price || 0), 0), qty: String(l.qty) }));
         vals.rvNoLines = !shown.length;
         vals.rvBundleSave = t.bundleSavings >= 1 ? M(t.bundleSavings, 0) : '';
         vals.rvFriendsSave = t.friendsSavings >= 1 ? M(t.friendsSavings, 0) : '';
