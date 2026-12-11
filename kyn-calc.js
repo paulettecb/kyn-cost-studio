@@ -253,18 +253,25 @@ export function bundleBreakdown(db, product, channelId, settings) {
   return { components: names.join(' + '), separate: complete ? separate : null };
 }
 
+// En recibos de amigos, «precio normal» = el de este canal.
+export const FRIENDS_REF_CHANNEL = 'online';
+
 export function receiptTotals(r) {
   const lines = (r && r.lines) || [];
   const subtotal = lines.reduce((t, l) => t + (+l.price || 0) * (+l.qty || 0), 0);
   const pieces = lines.reduce((t, l) => t + (+l.qty || 0), 0);
   const discount = Math.max(0, +r.discount || 0);
   const shipping = Math.max(0, +r.shipping || 0);
-  // ahorro de los bundles contra comprar sus piezas por separado (solo informativo)
-  const separate = lines.reduce((t, l) => t + (l.separatePrice != null ? +l.separatePrice : (+l.price || 0)) * (+l.qty || 0), 0);
-  const bundleSavings = Math.max(0, separate - subtotal);
+  // regularPrice: precio normal (en línea) guardado en recibos de amigos, para enseñar
+  // el descuento Friends & Family aparte del descuento por bundle (solo informativo)
+  const sum = (f) => lines.reduce((t, l) => t + f(l) * (+l.qty || 0), 0);
+  const regular = sum((l) => (l.regularPrice != null ? +l.regularPrice : (+l.price || 0)));
+  const separate = sum((l) => (l.separatePrice != null ? +l.separatePrice : (l.regularPrice != null ? +l.regularPrice : (+l.price || 0))));
+  const friendsSavings = Math.max(0, regular - subtotal);
+  const bundleSavings = Math.max(0, separate - Math.max(regular, subtotal));
   const total = Math.max(0, subtotal - discount + shipping);
   const paid = r.estado === 'Pagado' ? total : (r.estado === 'Anticipo' ? Math.min(total, Math.max(0, +r.deposit || 0)) : 0);
-  return { subtotal, pieces, separate, bundleSavings, discount, shipping, total, paid, due: total - paid };
+  return { subtotal, pieces, separate, regular, friendsSavings, bundleSavings, discount, shipping, total, paid, due: total - paid };
 }
 
 // KYN-001, KYN-002… — siguiente número libre según los folios existentes.
