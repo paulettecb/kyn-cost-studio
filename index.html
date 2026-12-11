@@ -2320,7 +2320,11 @@ class Component extends DCLogic {
       for (let i = 0; i < ids.length; i++) {
         const el = document.getElementById(ids[i]);
         if (!el) continue;
-        const canvas = await h2c(el, { scale: 3, backgroundColor: null, logging: false, useCORS: true });
+        // la imagen sale cuadrada: las esquinas redondas se veían blancas al mandarla por WhatsApp
+        const canvas = await h2c(el, {
+          scale: 3, backgroundColor: null, logging: false, useCORS: true,
+          onclone: (doc) => { const c = doc.getElementById(ids[i]); if (c) { c.style.borderRadius = '0'; c.style.boxShadow = 'none'; } },
+        });
         const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
         if (blob) files.push(new File([blob], baseName + (ids.length > 1 ? '-' + (i + 1) : '') + '.png', { type: 'image/png' }));
       }
