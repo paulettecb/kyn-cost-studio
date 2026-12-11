@@ -3113,7 +3113,7 @@ class Component extends DCLogic {
       return d + ' de ' + meses[m - 1] + ' ' + y;
     };
     const rcChipStyle = (estado) => {
-      const c = { Pagado: ['var(--pastel-mint)', '#2F6B4F'], Anticipo: ['var(--pastel-butter, #FBF0C9)', '#7A5310'], Pendiente: ['var(--pastel-blush)', '#9B4D67'] }[estado] || ['var(--oat)', 'var(--ink-700)'];
+      const c = { Pagado: ['var(--pastel-mint)', '#2F6B4F'], Anticipo: ['var(--pastel-butter, #FBF0C9)', '#7A5310'], Pendiente: ['var(--pastel-blush)', '#9B4D67'], 'Cotización': ['var(--periwinkle-50)', 'var(--periwinkle-700)'] }[estado] || ['var(--oat)', 'var(--ink-700)'];
       return 'margin-left:auto;font-size:11px;font-weight:700;border-radius:99px;padding:3px 10px;background:' + c[0] + ';color:' + c[1];
     };
     // un recibo borrado (o un link viejo) regresa a la lista en vez de quedar en blanco
@@ -3196,7 +3196,7 @@ class Component extends DCLogic {
         // vista bonita
         // mismo lenguaje que la papelería impresa: periwinkle con puntitos + tarjeta blanca
         vals.rvCardStyle = 'position:relative;overflow:hidden;width:440px;max-width:100%;box-sizing:border-box;border-radius:26px;padding:26px 22px 22px;display:flex;flex-direction:column;gap:20px;background-color:var(--periwinkle-700);background-image:url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%3E%3Ccircle%20cx=%227%22%20cy=%227%22%20r=%221.2%22%20fill=%22white%22%20fill-opacity=%220.18%22/%3E%3C/svg%3E);background-repeat:repeat;background-size:14px 14px;box-shadow:var(--shadow-md)';
-        vals.rvFolio = r.folio;
+        vals.rvFolio = (r.estado === 'Cotización' ? 'Cotización · ' : '') + r.folio;
         vals.rvFecha = r.fecha ? r.fecha.split('-').reverse().join('/') : '';
         vals.rvCliente = r.cliente || '';
         const shown = r.lines.filter((l) => +l.qty > 0);
@@ -3215,6 +3215,7 @@ class Component extends DCLogic {
         vals.rvTotal = M(t.total, 0);
         vals.rvStatus = r.estado === 'Pagado' ? 'Pagado · ' + r.payment
           : r.estado === 'Anticipo' ? 'Anticipo ' + M(t.paid, 0) + ' · Resta ' + M(t.due, 0)
+          : r.estado === 'Cotización' ? 'Cotización · precios a ' + fechaLarga(r.fecha)
           : 'Pendiente de pago · ' + r.payment;
         vals.rvStatusStyle = rcChipStyle(r.estado).replace('margin-left:auto;', '').replace('font-size:11px', 'font-size:12.5px').replace('padding:3px 10px', 'padding:6px 14px');
         vals.rvNota = r.nota || '';

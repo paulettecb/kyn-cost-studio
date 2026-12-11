@@ -223,7 +223,7 @@ export function channelSuggestedPrice(cost, ch, settings) {
 // lo que se le cobró ese día.
 
 export const RECEIPT_PAYMENTS = ['Efectivo', 'Transferencia', 'Tarjeta'];
-export const RECEIPT_STATUS = ['Pagado', 'Anticipo', 'Pendiente'];
+export const RECEIPT_STATUS = ['Pagado', 'Anticipo', 'Pendiente', 'Cotización'];
 
 // Precio guardado del producto en ese canal; si no hay, el sugerido.
 export function savedOrSuggestedPrice(db, product, channelId, settings) {
