@@ -3216,7 +3216,7 @@ class Component extends DCLogic {
         vals.rvFecha = r.fecha ? r.fecha.split('-').reverse().join('/') : '';
         vals.rvCliente = r.cliente || '';
         const shown = r.lines.filter((l) => +l.qty > 0);
-        const shownPieces = shown.filter((l) => l.productId);
+        const shownPieces = shown.filter((l) => l.productId || l.components);
         const allBundles = shownPieces.length > 0 && shownPieces.every((l) => l.components);
         vals.rvHeading = allBundles ? 'Tu bundle' : 'Tu pedido';
         vals.rvColLabel = allBundles ? 'Bundle' : 'Producto';
